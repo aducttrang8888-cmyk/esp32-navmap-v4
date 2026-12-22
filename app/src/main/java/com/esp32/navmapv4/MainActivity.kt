@@ -114,6 +114,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SharedTileStore.init(this)
         setContentView(R.layout.activity_main)
 
         tvStatus = findViewById(R.id.tvStatus)
@@ -299,6 +300,7 @@ class MainActivity : AppCompatActivity() {
         NavLiveConfig.notifyChanged()
         prefs.edit().putInt("map_style", style).apply()
         routePreview.setMapStyle(style)
+        RouteSession.selectedRoute()?.let { SharedTileStore.prefetchRouteTiles(it.points, NavLiveConfig.zoomFloat.toInt(), style) }
 
         val activeColor = Color.rgb(21, 101, 192)
         val idleColor = Color.rgb(55, 71, 79)
@@ -532,6 +534,7 @@ class MainActivity : AppCompatActivity() {
                 tvStatus.text = "Tim thay ${list.size} tuyen -> ${r0.destLabel} (${GeoMath.formatDurationShort(r0.totalDurationSec)} · ${GeoMath.formatTotalKm(r0.totalDistanceM)})."
             }
 
+            SharedTileStore.prefetchRouteTiles(list[0].points, 17, NavLiveConfig.mapStyle)
             val meta = RoutingClient.fetchOverpassRoadMeta(list[0])
             RouteSession.roadMeta = meta
         }.start()
@@ -559,6 +562,7 @@ class MainActivity : AppCompatActivity() {
                     RouteSession.selectedIndex = i
                     renderRouteChoices(fitCamera = false)
                     tvStatus.text = "Da chon Tuyen ${i + 1}: ${GeoMath.formatDurationShort(r.totalDurationSec)} · ${GeoMath.formatTotalKm(r.totalDistanceM)} (${r.summary})"
+                    SharedTileStore.prefetchRouteTiles(r.points, 17, NavLiveConfig.mapStyle)
                     Thread {
                         RouteSession.roadMeta = RoutingClient.fetchOverpassRoadMeta(r)
                     }.start()
@@ -671,6 +675,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        NavEngineService.isUiVisible = true
         val filter = IntentFilter().apply {
             addAction(NavEngineService.ACTION_STATUS)
             addAction(NavEngineService.ACTION_POSE)
@@ -699,6 +704,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        NavEngineService.isUiVisible = false
         super.onStop()
         stopUdpDiscovery()
         try { unregisterReceiver(statusReceiver) } catch (_: Exception) {}

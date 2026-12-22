@@ -7,7 +7,7 @@ import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.pow
 
-class NavRenderer(private val tileCache: TileCacheManager) {
+class NavRenderer {
 
     companion object {
         const val W = 160
@@ -216,7 +216,8 @@ class NavRenderer(private val tileCache: TileCacheManager) {
         speedLimitKmh: Int?,
         cameraDistMeters: Int?,
         turnAlertActive: Boolean,
-        hasArrived: Boolean
+        hasArrived: Boolean,
+        healthBadge: String = ""
     ) {
         val bgColor = when (mapStyle) {
             NavLiveConfig.STYLE_NAVY -> Color.rgb(20, 36, 59)
@@ -249,7 +250,7 @@ class NavRenderer(private val tileCache: TileCacheManager) {
             for (dy in -1..1) {
                 val tx = centerTileX + dx
                 val ty = centerTileY + dy
-                val tileBmp = tileCache.getTile(tileZ, tx, ty, mapStyle)
+                val tileBmp = SharedTileStore.getTile(tileZ, tx, ty, mapStyle)
                 if (tileBmp != null && !tileBmp.isRecycled) {
                     val drawX = (tx * 256.0 - cx).toFloat()
                     val drawY = (ty * 256.0 - cy).toFloat()
@@ -338,6 +339,13 @@ class NavRenderer(private val tileCache: TileCacheManager) {
         canvas.drawCircle(leftX, spdY, 12.5f, speedBgPaint)
         canvas.drawText("$speedKmh", leftX, spdY + 1.5f, speedNumPaint)
         canvas.drawText("km/h", leftX, spdY + 8.5f, speedUnitPaint)
+
+        // 4b. CANH BAO NHANH NEU DIEN THOAI NONG (>=42C) HOAC PIN YEU (<=15%)
+        if (healthBadge.isNotEmpty()) {
+            val hPill = RectF(126f, 21f, 158f, 33f)
+            canvas.drawRoundRect(hPill, 4f, 4f, camBgPaint)
+            canvas.drawText(healthBadge, 142f, 30f, camTextPaint)
+        }
 
         // 5. CUM PHAI: CAMERA PHAT NGUOI (NEU CO TRONG 600M)
         if (cameraDistMeters != null && !hasArrived) {

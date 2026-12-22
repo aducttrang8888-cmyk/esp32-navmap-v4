@@ -1,8 +1,7 @@
-# ESP32 NavMap V4 Final
+# ESP32 NavMap V4.1 Road-Safe
 
-Ban hoan thien 100% mien phi cho ESP32 ST7735 160x128 ngang:
-- 4 che do ban do doi truc tiep: Mac dinh (OSM), Toi Navy, Ve tinh (Esri), Dia hinh (Topo)
-- Zoom muot truc tiep tren man ESP32 (15.0x - 18.5x)
-- Duong da di mau xam, doan sap di mau xanh de len tren
-- Thong bao "DA DEN NOI!" khi toi dich (khong quay ve diem dau)
-- Tu dong do IP ESP32 qua UDP 5051, luu tuyen quen, ep nhieu diem, tua mo phong 1x/2x/4x + tam dung, Disk Cache 50MB
+Ban toi uu an toan di duong & bao ve phan cung:
+- Tach rieng luong Ve/GPS va luong Gui TCP (Latest-Frame-Wins -> 0 lag, 0 treo)
+- Dung chung 1 SharedTileStore RGB_565 (~9MB RAM) + tu tai truoc ban do doc tuyen vao Disk Cache 50MB
+- Bao ve nhiet do pin dien thoai (tu ha nhiet >= 42C, tat UI khi khoa man hinh)
+- ESP32 chay 160MHz mat chip, giam xung Wi-Fi 17dBm, Triple-Buffer 36KB, canh bao mat tin hieu sau 4.5s

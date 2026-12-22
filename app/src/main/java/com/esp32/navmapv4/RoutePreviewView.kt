@@ -17,7 +17,8 @@ class RoutePreviewView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
-    private val tileCache = TileCacheManager(context.cacheDir) { postInvalidate() }
+    private val tileListener: () -> Unit = { postInvalidate() }
+    init { SharedTileStore.init(context) }
     private var routes: List<RouteData> = emptyList()
     private var selectedIndex: Int = 0
     private var originPos: LatLon = LatLon(21.0412, 105.7418)
@@ -295,7 +296,7 @@ class RoutePreviewView @JvmOverloads constructor(
             for (dy in -2..2) {
                 val tx = centerTileX + dx
                 val ty = centerTileY + dy
-                val bmp = tileCache.getTile(tileZ, tx, ty, mapStyle)
+                val bmp = SharedTileStore.getTile(tileZ, tx, ty, mapStyle)
                 if (bmp != null && !bmp.isRecycled) {
                     val drawX = (tx * 256.0 - cx).toFloat()
                     val drawY = (ty * 256.0 - cy).toFloat()
@@ -427,8 +428,13 @@ class RoutePreviewView @JvmOverloads constructor(
         }
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        SharedTileStore.addUiListener(tileListener)
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        tileCache.shutdown()
+        SharedTileStore.removeUiListener(tileListener)
     }
 }
